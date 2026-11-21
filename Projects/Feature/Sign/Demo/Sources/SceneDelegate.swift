@@ -59,5 +59,18 @@ extension SceneDelegate {
     DIContainer.shared.register(type: GetMyAgencyUseCaseInterface.self) {
       return MockGetMyAgencyUseCase()
     }
+
+    let deepLinkRouter = DemoDeepLinkRouter()
+    DIContainer.shared.register(type: DeepLinkRouterInterface.self) {
+      return deepLinkRouter
+    }
+  }
+}
+
+private final class DemoDeepLinkRouter: DeepLinkRouterInterface {
+  private(set) var pendingDeepLink: DeepLink?
+
+  func handle(_ deepLink: DeepLink) {
+    pendingDeepLink = deepLink
   }
 }

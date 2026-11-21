@@ -10,6 +10,8 @@ public final class MainTabBarCoordinator: Coordinator {
   
   weak var tabBarController: UITabBarController?
 
+  public var onReady: (() -> Void)?
+
   public init(navigationController: UINavigationController?) {
     self.navigationController = navigationController
   }
@@ -40,6 +42,7 @@ public extension MainTabBarCoordinator {
   private func mainTab(animated: Bool) {
     let tabVC = MainTapViewController()
     tabVC.coordinator = self
+    tabVC.onFirstAppear = { [weak self] in self?.onReady?() }
     tabVC.setViewControllers(
       [ledgerTab(),
        myPageTab()],

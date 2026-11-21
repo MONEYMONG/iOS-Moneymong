@@ -36,15 +36,18 @@ final class LoginReactor: Reactor {
   private let signUpUseCase: SignUpUseCaseInterface
   private let getRecentLoginInfoUseCase: GetRecentLoginInfoUseCaseInterface
   private let getMyAgencyUseCase: GetMyAgencyUseCaseInterface
+  private let deepLinkRouter: DeepLinkRouterInterface
 
   init(
     signUpUseCase: SignUpUseCaseInterface,
     getRecentLoginInfoUseCase: GetRecentLoginInfoUseCaseInterface,
-    getMyAgencyUseCase: GetMyAgencyUseCaseInterface = DIContainer.shared.resolve(type: GetMyAgencyUseCaseInterface.self)
+    getMyAgencyUseCase: GetMyAgencyUseCaseInterface = DIContainer.shared.resolve(type: GetMyAgencyUseCaseInterface.self),
+    deepLinkRouter: DeepLinkRouterInterface = DIContainer.shared.resolve(type: DeepLinkRouterInterface.self)
   ) {
     self.signUpUseCase = signUpUseCase
     self.getRecentLoginInfoUseCase = getRecentLoginInfoUseCase
     self.getMyAgencyUseCase = getMyAgencyUseCase
+    self.deepLinkRouter = deepLinkRouter
   }
 
   func mutate(action: Action) -> Observable<Mutation> {
@@ -57,7 +60,7 @@ final class LoginReactor: Reactor {
     case .login(let loginType):
       return .task {
         _ = try await signUpUseCase.execute(loginType: loginType)
-        if DeepLinkManager.notiName == .invitationLink { return true }
+        if case .invite = deepLinkRouter.pendingDeepLink { return true }
         return try await !getMyAgencyUseCase.execute().isEmpty
       }
       .map { .setDestination($0 ? .main : .signUp) }

@@ -13,7 +13,6 @@ public final class LedgerReactor: Reactor {
   
   public enum Action {
     case requestMyAgencies
-    case invite(code: String, agencyID: Int)
   }
   
   public enum Mutation {
@@ -35,19 +34,16 @@ public final class LedgerReactor: Reactor {
   private let getMyAgencyUseCase: GetMyAgencyUseCaseInterface
   private let getSelectedAgencyUseCase: GetSelectedAgencyUseCaseInterface
   private let updateSelectedAgencyUseCase: UpdateSelectedAgencyUseCaseInterface
-  private let confirmCertificateCodeUseCase: ConfirmCertificateCodeUseCaseInterface
   
   init(
     getMyAgencyUseCase: GetMyAgencyUseCaseInterface,
     getSelectedAgencyUseCase: GetSelectedAgencyUseCaseInterface,
     updateSelectedAgencyUseCase: UpdateSelectedAgencyUseCaseInterface,
-    confirmCertificateCodeUseCase: ConfirmCertificateCodeUseCaseInterface = DIContainer.shared.resolve(type: ConfirmCertificateCodeUseCaseInterface.self),
     ledgerService: LedgerServiceInterface
   ) {
     self.getMyAgencyUseCase = getMyAgencyUseCase
     self.getSelectedAgencyUseCase = getSelectedAgencyUseCase
     self.updateSelectedAgencyUseCase = updateSelectedAgencyUseCase
-    self.confirmCertificateCodeUseCase = confirmCertificateCodeUseCase
     self.service = ledgerService
   }
   
@@ -59,32 +55,12 @@ public final class LedgerReactor: Reactor {
         requestMyAgenciesMutation(),
         .just(.setLoading(false))
       )
-    case .invite(let code, let agencyID):
-      return .concat(
-        .just(.setLoading(true)),
-        .task {
-          try await confirmCertificateCodeUseCase.execute(code: code, agencyID: agencyID)
-        }
-        .flatMap { [weak self] agency -> Observable<Mutation> in
-          guard let self else { return .empty() }
-          guard let agency else { return requestMyAgenciesMutation() }
-          applySelected(agency)
-          return .just(.setAgency(agency))
-        }
-        .catch { [weak self] error in
-          guard let self else { return .just(.setError(error.toMMError)) }
-          return .concat(
-            .just(.setError(error.toMMError)),
-            self.requestMyAgenciesMutation()
-          )
-        },
-        .just(.setLoading(false))
-      )
     }
   }
 
   private func requestMyAgenciesMutation() -> Observable<Mutation> {
     return .task { try await getMyAgencyUseCase.execute() }
+      .take(until: service.agency.event)
       .map { [weak self] agencies -> Agency? in
         let selectedID = self?.getSelectedAgencyUseCase.execute()
         return agencies.first(where: { $0.id == selectedID }) ?? agencies.first

@@ -8,6 +8,8 @@ import RxSwift
 public final class MainTapViewController: UITabBarController {
   private let disposeBag = DisposeBag()
   var coordinator: Coordinator?
+  var onFirstAppear: (() -> Void)?
+  private var hasAppeared = false
 
   public init() {
     super.init(nibName: nil, bundle: nil)
@@ -23,7 +25,14 @@ public final class MainTapViewController: UITabBarController {
     
     setupTabBar()
     bind()
-    observeNotification()
+  }
+
+  public override func viewDidAppear(_ animated: Bool) {
+    super.viewDidAppear(animated)
+
+    guard !hasAppeared else { return }
+    hasAppeared = true
+    onFirstAppear?()
   }
 
   private func setupTabBar() {
@@ -55,33 +64,5 @@ public final class MainTapViewController: UITabBarController {
         owner.tabBar.isHidden = value
       })
       .disposed(by: disposeBag)
-  }
-  
-  private func observeNotification() {
-    NotificationCenter.default.rx
-      .notification(.widgetLink)
-      .compactMap { noti -> (destination: String, agencyID: Int)? in
-        guard let destination = noti.userInfo?["destination"] as? String,
-              let agencyID = noti.userInfo?["agencyID"] as? Int else { return nil }
-        return (destination, agencyID)
-      }
-      .bind(with: self) { owner, userInfo in
-        switch userInfo.destination {
-        case "CreateLedger":
-          owner.coordinator?.move(to: .createManualLedger(userInfo.agencyID))
-        case "LedgerDetail":
-          owner.coordinator?.move(to: .ledger)
-        case "CreateAgency":
-          owner.coordinator?.move(to: .createAgency)
-        default: break
-        }
-        
-        DeepLinkManager.clear();
-      }
-      .disposed(by: disposeBag)
-    
-    if let destination = DeepLinkManager.query, DeepLinkManager.notiName == .widgetLink {
-      NotificationCenter.default.post(name: .widgetLink, object: nil, userInfo: destination)
-    }
   }
 }

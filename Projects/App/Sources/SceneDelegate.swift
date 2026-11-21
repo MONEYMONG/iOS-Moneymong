@@ -26,6 +26,8 @@ import Utility
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   let localStorage = LocalStorage()
   private var appCoordinator: AppCoordinator?
+  private var deepLinkRouter: DeepLinkRouter?
+  private let deepLinkParser = DeepLinkParser()
   var window: UIWindow?
   
   func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
@@ -40,7 +42,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     self.window?.rootViewController = navigationController
     
     self.appCoordinator = AppCoordinator(
-      navigationController: navigationController
+      navigationController: navigationController,
+      deepLinkRouter: deepLinkRouter
     )
     appCoordinator?.start(animated: false)
     
@@ -49,27 +52,23 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     if let userActivity = connectionOptions.userActivities.first(
       where: { $0.activityType == NSUserActivityTypeBrowsingWeb }
     ) {
-      handleUniversalLink(from: userActivity)
+      self.scene(scene, continue: userActivity)
     }
   }
 
   func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
     guard let url = URLContexts.first?.url else { return }
 
-    if url.absoluteString.contains("widget://") {
-      let destination = url.absoluteString.replacingOccurrences(of: "widget://", with: "")
-      guard let agencyID = localStorage.selectedAgency else { return }
-      DeepLinkManager.setQuery([
-        "destination": destination,
-        "agencyID": agencyID
-      ], notiName: .widgetLink)
+    if let deepLink = deepLinkParser.parse(url: url, selectedAgencyID: localStorage.selectedAgency) {
+      deepLinkRouter?.handle(deepLink)
     } else {
       KakaoAuthManager.shared.openURL(url)
     }
   }
   
   func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
-    handleUniversalLink(from: userActivity)
+    guard let deepLink = deepLinkParser.parse(userActivity: userActivity) else { return }
+    deepLinkRouter?.handle(deepLink)
   }
 
   func sceneDidDisconnect(_ scene: UIScene) {}
@@ -81,23 +80,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   func sceneWillEnterForeground(_ scene: UIScene) {}
   
   func sceneDidEnterBackground(_ scene: UIScene) {}
-  
-  private func handleUniversalLink(from userActivity: NSUserActivity) {
-    guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
-          let url = userActivity.webpageURL,
-          let components = URLComponents(url: url, resolvingAgainstBaseURL: true),
-          url.path == Config.invitationPath else { return }
-
-    let queryItems = components.queryItems ?? []
-    guard let code = queryItems.first(where: { $0.name == "code" })?.value,
-          let agencyID = queryItems.first(where: { $0.name == "agencyID" })?.value,
-          !code.isEmpty, !agencyID.isEmpty else { return }
-
-    DeepLinkManager.setQuery(
-      ["code": code, "agencyID": agencyID],
-      notiName: .invitationLink
-    )
-  }
 }
 
 extension SceneDelegate {
@@ -122,6 +104,19 @@ extension SceneDelegate {
     
     DIContainer.shared.register(type: ContentFormatter.self) {
       return ContentFormatter()
+    }
+
+    // MARK: - DeepLink
+    let deepLinkRouter = DeepLinkRouter(
+      confirmCertificateCodeUseCase: ConfirmCertificateCodeUseCase(
+        agencyRepo: AgencyRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache),
+        userRepo: UserRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)
+      ),
+      ledgerService: DIContainer.shared.resolve(type: LedgerServiceInterface.self)
+    )
+    self.deepLinkRouter = deepLinkRouter
+    DIContainer.shared.register(type: DeepLinkRouterInterface.self) {
+      return deepLinkRouter
     }
     
     
