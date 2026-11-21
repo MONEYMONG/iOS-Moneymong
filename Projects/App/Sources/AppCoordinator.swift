@@ -8,6 +8,8 @@ import DesignSystem
 final class AppCoordinator: Coordinator {
   weak var navigationController: UINavigationController?
   weak var parentCoordinator: Coordinator?
+
+  private weak var mainTabCoordinator: MainTabBarCoordinator?
   
   init(navigationController: UINavigationController) {
     self.navigationController = navigationController
@@ -23,15 +25,12 @@ final class AppCoordinator: Coordinator {
       main(animated: true)
     case .login:
       sign(animated: true)
-    case .ledger:
-      main(animated: true) { mainCoordinator in
-        mainCoordinator.move(to: .ledger)
+    case .ledger, .createManualLedger, .createAgency:
+      if let mainTabCoordinator {
+        mainTabCoordinator.move(to: scene)
+      } else {
+        main(animated: true) { $0.move(to: scene) }
       }
-    case let .createManualLedger(id):
-      main(animated: true) { mainCoordinator in
-        mainCoordinator.move(to: .createManualLedger(id))
-      }
-    default: break
     }
   }
 }
@@ -51,6 +50,7 @@ extension AppCoordinator {
     )
     mainTabCoordinator.start(animated: true)
     mainTabCoordinator.parentCoordinator = self
+    self.mainTabCoordinator = mainTabCoordinator
     completion?(mainTabCoordinator)
   }
 }
