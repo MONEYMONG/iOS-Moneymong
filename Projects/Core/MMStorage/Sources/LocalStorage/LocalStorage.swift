@@ -25,6 +25,18 @@ public final class LocalStorage: LocalStorageInterface {
   
   @Keychain(key: .socialAccessToken)
   public var socialAccessToken: String?
+
+  @Keychain(key: .deviceID)
+  private var storedDeviceID: String?
+
+  public var deviceID: String {
+    if let storedDeviceID, !storedDeviceID.isEmpty {
+      return storedDeviceID
+    }
+    let newID = UUID().uuidString
+    storedDeviceID = newID
+    return newID
+  }
   
   public func removeAll() {
     ledgerDateRange = nil

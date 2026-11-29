@@ -8,6 +8,7 @@ public enum LocalStorageKey {
     case accessToken
     case refreshToken
     case socialAccessToken
+    case deviceID // 푸시 토큰 등록용 기기 식별자 (설치 시 1회 생성)
   }
   
   public enum UD: String {
