@@ -71,6 +71,7 @@ let project = Project(
           ]
         ],
         "UIUserInterfaceStyle": "Light",
+        "UIBackgroundModes": ["remote-notification"],
         "NAVER_OCR_KEY": "$(NAVER_OCR_KEY)",
         "CFBundleShortVersionString": "$(MARKETING_VERSION)",
         "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
