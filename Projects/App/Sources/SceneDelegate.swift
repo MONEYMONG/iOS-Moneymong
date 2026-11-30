@@ -17,6 +17,8 @@ import MyPageFeature
 import MyPageFeatureInterface
 import MMNetwork
 import MMStorage
+import PushNotification
+import PushNotificationInterface
 import Repository
 import SignFeature
 import User
@@ -141,6 +143,17 @@ extension SceneDelegate {
       return GetUserIDUseCase(userRepo: userRepo)
     }
     
+    // MARK: - PushNotification UseCase Dependency
+    DIContainer.shared.register(type: FetchNotificationSettingUseCaseInterface.self) {
+      let userRepo = UserRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)
+      return FetchNotificationSettingUseCase(userRepo: userRepo)
+    }
+
+    DIContainer.shared.register(type: UpdateNotificationSettingUseCaseInterface.self) {
+      let userRepo = UserRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)
+      return UpdateNotificationSettingUseCase(userRepo: userRepo)
+    }
+
     // MARK: - Auth UseCase Dependency
     DIContainer.shared.register(type: AutoSignUseCaseInterface.self) {
       let userRepo = UserRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)

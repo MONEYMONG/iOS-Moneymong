@@ -102,6 +102,7 @@ let project = Project(
         .project(target: "Auth", path: .relativeToRoot("Projects/Domain/Auth")),
         .project(target: "Agency", path: .relativeToRoot("Projects/Domain/Agency")),
         .project(target: "Ledger", path: .relativeToRoot("Projects/Domain/Ledger")),
+        .project(target: "PushNotification", path: .relativeToRoot("Projects/Domain/PushNotification")),
         .project(target: "Repository", path: .relativeToRoot("Projects/Core/Repository")),
         .project(target: "MMNetwork", path: .relativeToRoot("Projects/Core/MMNetwork")),
         .project(target: "MMStorage", path: .relativeToRoot("Projects/Core/MMStorage")),
