@@ -145,23 +145,27 @@ extension SceneDelegate {
     DIContainer.shared.register(type: AutoSignUseCaseInterface.self) {
       let userRepo = UserRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)
       let versionRepo = VersionRepository(networkManager: networkManager)
-      return AutoSignUseCase(userRepo: userRepo, versionRepo: versionRepo)
+      let notificationRepo = NotificationRepository(networkManager: networkManager, localStorage: localStorage)
+      return AutoSignUseCase(userRepo: userRepo, versionRepo: versionRepo, notificationRepo: notificationRepo)
     }
     
     DIContainer.shared.register(type: DeleteUserUseCaseInterface.self) {
       let userRepo = UserRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)
-      return DeleteUserUseCase(userRepo: userRepo)
+      let notificationRepo = NotificationRepository(networkManager: networkManager, localStorage: localStorage)
+      return DeleteUserUseCase(userRepo: userRepo, notificationRepo: notificationRepo)
     }
     
     DIContainer.shared.register(type: LogoutUseCaseInterface.self) {
       let userRepo = UserRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)
-      return LogoutUseCase(userRepo: userRepo)
+      let notificationRepo = NotificationRepository(networkManager: networkManager, localStorage: localStorage)
+      return LogoutUseCase(userRepo: userRepo, notificationRepo: notificationRepo)
     }
     
     DIContainer.shared.register(type: SignUpUseCaseInterface.self) {
       let signRepo = SignRepository(networkManager: networkManager, localStorage: localStorage)
       let userRepo = UserRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)
-      return SignUpUseCase(signRepo: signRepo, userRepo: userRepo)
+      let notificationRepo = NotificationRepository(networkManager: networkManager, localStorage: localStorage)
+      return SignUpUseCase(signRepo: signRepo, userRepo: userRepo, notificationRepo: notificationRepo)
     }
     
     DIContainer.shared.register(type: GetRecentLoginInfoUseCaseInterface.self) {
