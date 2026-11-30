@@ -67,4 +67,16 @@ public struct UserRepository: UserRepositoryInterface {
     localStorage.refreshToken = nil
     memoryCache.deleteAll()
   }
+
+  /// Get: 알림 설정 조회
+  public func fetchNotificationSetting() async throws -> Bool {
+    let targetType = UserAPI.notificationSetting
+    return try await networkManager.request(target: targetType, of: NotificationSettingResponseDTO.self).toEntity
+  }
+
+  /// Patch: 알림 설정 변경
+  public func updateNotificationSetting(pushEnabled: Bool) async throws -> Bool {
+    let targetType = UserAPI.updateNotificationSetting(.init(pushEnabled: pushEnabled))
+    return try await networkManager.request(target: targetType, of: NotificationSettingResponseDTO.self).toEntity
+  }
 }

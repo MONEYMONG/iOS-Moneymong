@@ -17,16 +17,20 @@ public class MockUserRepository: UserRepositoryInterface {
     public var updateSelectedAgency = 0
     public var logout = 0
     public var withdrawl = 0
+    public var fetchNotificationSetting = 0
+    public var updateNotificationSetting = 0
   }
 
   public struct ReturnValue {
     public var user: BaseDomain.UserInfo?
     public var fetchUserID: Int = 0
     public var fetchSelectedAgency: Int?
+    public var fetchNotificationSetting: Bool = true
   }
 
   public struct InputValue {
     public var updateSelectedAgency: Int?? = nil
+    public var updateNotificationSetting: Bool?
   }
 
   public var callCount: CallCount = .init()
@@ -61,5 +65,16 @@ public class MockUserRepository: UserRepositoryInterface {
 
   public func withdrawl() async throws {
     callCount.withdrawl += 1
+  }
+
+  public func fetchNotificationSetting() async throws -> Bool {
+    callCount.fetchNotificationSetting += 1
+    return returnValue.fetchNotificationSetting
+  }
+
+  public func updateNotificationSetting(pushEnabled: Bool) async throws -> Bool {
+    callCount.updateNotificationSetting += 1
+    inputValue.updateNotificationSetting = pushEnabled
+    return pushEnabled
   }
 }
