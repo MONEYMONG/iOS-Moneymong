@@ -3,21 +3,27 @@ import Foundation
 import BaseDomain
 import MMNetworkInterface
 import MMStorageInterface
+import Utility
 
 public struct NotificationRepository: NotificationRepositoryInterface {
   private let networkManager: NetworkManagerInterfacae
   private let localStorage: LocalStorageInterface
+  private let fcmTokenProvider: () async throws -> String
 
+  /// - Parameter fcmTokenProvider: 현재 FCM 토큰을 반환한다. 테스트에서 교체할 수 있도록 주입받는다.
   public init(
     networkManager: NetworkManagerInterfacae,
-    localStorage: LocalStorageInterface
+    localStorage: LocalStorageInterface,
+    fcmTokenProvider: @escaping () async throws -> String = { try await PushNotificationManager.shared.fetchToken() }
   ) {
     self.networkManager = networkManager
     self.localStorage = localStorage
+    self.fcmTokenProvider = fcmTokenProvider
   }
 
   /// Put: 디바이스 토큰 등록·갱신
-  public func registerDeviceToken(_ token: String) async throws {
+  public func registerDeviceToken() async throws {
+    let token = try await fcmTokenProvider()
     let targetType = NotificationAPI.registerDevice(
       .init(deviceId: localStorage.deviceID, token: token, platform: "IOS")
     )
