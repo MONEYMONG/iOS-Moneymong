@@ -122,6 +122,15 @@ extension SceneDelegate {
     }
     
     
+    // MARK: - Push Token Refresh
+    // 로그인·자동 로그인 시 등록은 Auth UseCase가 처리한다.
+    // 로그인 상태에서 FCM 토큰이 새로 발급·갱신될 때(예: 로그인 후 알림 권한 허용)는 여기서 서버에 등록한다.
+    let notificationRepo = NotificationRepository(networkManager: networkManager, localStorage: localStorage)
+    PushNotificationManager.shared.onTokenRefresh = { [localStorage] _ in
+      guard localStorage.accessToken != nil else { return }
+      Task { try? await notificationRepo.registerDeviceToken() }
+    }
+
     // MARK: - User UseCase Dependency
     DIContainer.shared.register(type: GetMyInfoUseCaseInterface.self) {
       let userRepo = UserRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)
