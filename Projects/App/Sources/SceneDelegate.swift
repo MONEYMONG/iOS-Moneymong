@@ -114,11 +114,26 @@ extension SceneDelegate {
         agencyRepo: AgencyRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache),
         userRepo: UserRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)
       ),
+      getMyAgencyUseCase: GetMyAgencyUseCase(
+        repo: AgencyRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)
+      ),
+      updateSelectedAgencyUseCase: UpdateSelectedAgencyUseCase(
+        userRepo: UserRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)
+      ),
       ledgerService: DIContainer.shared.resolve(type: LedgerServiceInterface.self)
     )
     self.deepLinkRouter = deepLinkRouter
     DIContainer.shared.register(type: DeepLinkRouterInterface.self) {
       return deepLinkRouter
+    }
+
+    // MARK: - Push Notification Tap
+    // 알림 탭도 위젯·초대 링크와 같은 DeepLink로 바꿔 라우터에 넘긴다.
+    // 메인 화면이 준비되기 전(앱이 꺼져 있던 경우, 로그인 전)이면 라우터가 보관했다가 메인 진입 시 처리한다.
+    let deepLinkParser = self.deepLinkParser
+    PushNotificationManager.shared.onNotificationTap = { [weak deepLinkRouter] userInfo in
+      guard let deepLink = deepLinkParser.parse(userInfo: userInfo) else { return }
+      deepLinkRouter?.handle(deepLink)
     }
     
     
