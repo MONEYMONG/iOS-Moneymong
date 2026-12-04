@@ -4,6 +4,7 @@ import BaseFeature
 import MainFeature
 import SignFeature
 import DesignSystem
+import Utility
 
 final class AppCoordinator: Coordinator {
   weak var navigationController: UINavigationController?
@@ -71,5 +72,9 @@ extension AppCoordinator {
     mainTabCoordinator.parentCoordinator = self
     self.mainTabCoordinator = mainTabCoordinator
     completion?(mainTabCoordinator)
+
+    // 로그인 후 메인에 처음 들어올 때 알림 권한을 요청한다.
+    // 이미 허용·거부한 경우 팝업 없이 결과만 돌아온다.
+    Task { await PushNotificationManager.shared.requestAuthorization() }
   }
 }
