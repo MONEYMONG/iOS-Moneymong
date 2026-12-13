@@ -5,10 +5,16 @@ import Utility
 public struct SignUpUseCase: SignUpUseCaseInterface {
   private let signRepo: SignRepositoryInterface
   private let userRepo: UserRepositoryInterface
+  private let notificationRepo: NotificationRepositoryInterface
   
-  public init(signRepo: SignRepositoryInterface, userRepo: UserRepositoryInterface) {
+  public init(
+    signRepo: SignRepositoryInterface,
+    userRepo: UserRepositoryInterface,
+    notificationRepo: NotificationRepositoryInterface
+  ) {
     self.signRepo = signRepo
     self.userRepo = userRepo
+    self.notificationRepo = notificationRepo
   }
   
   public func execute(loginType: LoginType) async throws -> SignInfo {
@@ -32,6 +38,8 @@ public struct SignUpUseCase: SignUpUseCaseInterface {
       )
     }
     let userInfo = try await userRepo.user()
+    // 로그인에 성공하면 푸시 토큰을 등록한다. 실패해도 로그인은 진행한다.
+    try? await notificationRepo.registerDeviceToken()
     
     if signInfo.schoolInfoExist {
       FirebaseManager.shared.logEvent(

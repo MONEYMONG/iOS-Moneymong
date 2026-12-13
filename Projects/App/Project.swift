@@ -8,7 +8,7 @@ let project = Project(
   ),
   settings: .settings(
     base: .init()
-      .marketingVersion("2.3.0")
+      .marketingVersion("2.4.0")
       .swiftVersion("5.7")
       .currentProjectVersion("1")
       .appleGenericVersioningSystem()
@@ -71,6 +71,7 @@ let project = Project(
           ]
         ],
         "UIUserInterfaceStyle": "Light",
+        "UIBackgroundModes": ["remote-notification"],
         "NAVER_OCR_KEY": "$(NAVER_OCR_KEY)",
         "CFBundleShortVersionString": "$(MARKETING_VERSION)",
         "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
@@ -101,6 +102,7 @@ let project = Project(
         .project(target: "Auth", path: .relativeToRoot("Projects/Domain/Auth")),
         .project(target: "Agency", path: .relativeToRoot("Projects/Domain/Agency")),
         .project(target: "Ledger", path: .relativeToRoot("Projects/Domain/Ledger")),
+        .project(target: "PushNotification", path: .relativeToRoot("Projects/Domain/PushNotification")),
         .project(target: "Repository", path: .relativeToRoot("Projects/Core/Repository")),
         .project(target: "MMNetwork", path: .relativeToRoot("Projects/Core/MMNetwork")),
         .project(target: "MMStorage", path: .relativeToRoot("Projects/Core/MMStorage")),

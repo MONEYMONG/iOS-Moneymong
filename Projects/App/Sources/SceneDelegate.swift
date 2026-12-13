@@ -17,6 +17,8 @@ import MyPageFeature
 import MyPageFeatureInterface
 import MMNetwork
 import MMStorage
+import PushNotification
+import PushNotificationInterface
 import Repository
 import SignFeature
 import User
@@ -112,14 +114,38 @@ extension SceneDelegate {
         agencyRepo: AgencyRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache),
         userRepo: UserRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)
       ),
+      getMyAgencyUseCase: GetMyAgencyUseCase(
+        repo: AgencyRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)
+      ),
+      updateSelectedAgencyUseCase: UpdateSelectedAgencyUseCase(
+        userRepo: UserRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)
+      ),
       ledgerService: DIContainer.shared.resolve(type: LedgerServiceInterface.self)
     )
     self.deepLinkRouter = deepLinkRouter
     DIContainer.shared.register(type: DeepLinkRouterInterface.self) {
       return deepLinkRouter
     }
+
+    // MARK: - Push Notification Tap
+    // 알림 탭도 위젯·초대 링크와 같은 DeepLink로 바꿔 라우터에 넘긴다.
+    // 메인 화면이 준비되기 전(앱이 꺼져 있던 경우, 로그인 전)이면 라우터가 보관했다가 메인 진입 시 처리한다.
+    let deepLinkParser = self.deepLinkParser
+    PushNotificationManager.shared.onNotificationTap = { [weak deepLinkRouter] userInfo in
+      guard let deepLink = deepLinkParser.parse(userInfo: userInfo) else { return }
+      deepLinkRouter?.handle(deepLink)
+    }
     
     
+    // MARK: - Push Token Refresh
+    // 로그인·자동 로그인 시 등록은 Auth UseCase가 처리한다.
+    // 로그인 상태에서 FCM 토큰이 새로 발급·갱신될 때(예: 로그인 후 알림 권한 허용)는 여기서 서버에 등록한다.
+    let notificationRepo = NotificationRepository(networkManager: networkManager, localStorage: localStorage)
+    PushNotificationManager.shared.onTokenRefresh = { [localStorage] _ in
+      guard localStorage.accessToken != nil else { return }
+      Task { try? await notificationRepo.registerDeviceToken() }
+    }
+
     // MARK: - User UseCase Dependency
     DIContainer.shared.register(type: GetMyInfoUseCaseInterface.self) {
       let userRepo = UserRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)
@@ -141,27 +167,42 @@ extension SceneDelegate {
       return GetUserIDUseCase(userRepo: userRepo)
     }
     
+    // MARK: - PushNotification UseCase Dependency
+    DIContainer.shared.register(type: FetchNotificationSettingUseCaseInterface.self) {
+      let userRepo = UserRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)
+      return FetchNotificationSettingUseCase(userRepo: userRepo)
+    }
+
+    DIContainer.shared.register(type: UpdateNotificationSettingUseCaseInterface.self) {
+      let userRepo = UserRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)
+      return UpdateNotificationSettingUseCase(userRepo: userRepo)
+    }
+
     // MARK: - Auth UseCase Dependency
     DIContainer.shared.register(type: AutoSignUseCaseInterface.self) {
       let userRepo = UserRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)
       let versionRepo = VersionRepository(networkManager: networkManager)
-      return AutoSignUseCase(userRepo: userRepo, versionRepo: versionRepo)
+      let notificationRepo = NotificationRepository(networkManager: networkManager, localStorage: localStorage)
+      return AutoSignUseCase(userRepo: userRepo, versionRepo: versionRepo, notificationRepo: notificationRepo)
     }
     
     DIContainer.shared.register(type: DeleteUserUseCaseInterface.self) {
       let userRepo = UserRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)
-      return DeleteUserUseCase(userRepo: userRepo)
+      let notificationRepo = NotificationRepository(networkManager: networkManager, localStorage: localStorage)
+      return DeleteUserUseCase(userRepo: userRepo, notificationRepo: notificationRepo)
     }
     
     DIContainer.shared.register(type: LogoutUseCaseInterface.self) {
       let userRepo = UserRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)
-      return LogoutUseCase(userRepo: userRepo)
+      let notificationRepo = NotificationRepository(networkManager: networkManager, localStorage: localStorage)
+      return LogoutUseCase(userRepo: userRepo, notificationRepo: notificationRepo)
     }
     
     DIContainer.shared.register(type: SignUpUseCaseInterface.self) {
       let signRepo = SignRepository(networkManager: networkManager, localStorage: localStorage)
       let userRepo = UserRepository(networkManager: networkManager, localStorage: localStorage, memoryCache: memoryCache)
-      return SignUpUseCase(signRepo: signRepo, userRepo: userRepo)
+      let notificationRepo = NotificationRepository(networkManager: networkManager, localStorage: localStorage)
+      return SignUpUseCase(signRepo: signRepo, userRepo: userRepo, notificationRepo: notificationRepo)
     }
     
     DIContainer.shared.register(type: GetRecentLoginInfoUseCaseInterface.self) {
