@@ -3,6 +3,7 @@ import UIKit
 import BaseDomain
 import MMNetworkInterface
 import MMStorageInterface
+import Utility
 
 import Alamofire
 
@@ -23,22 +24,14 @@ public final class TokenRequestIntercepter: RequestInterceptor {
     for session: Session,
     completion: @escaping (Result<URLRequest, Error>) -> Void
   ) {
-    #if DEBUG
-    guard urlRequest.url?.absoluteString.hasPrefix("https://dev.moneymong.site/") == true,
+    // 빌드 구성(#if DEBUG)이 아니라 현재 연결된 서버 기준으로 판단한다.
+    // Release + dev 서버(QA) 빌드에서도 토큰이 붙어야 한다.
+    guard urlRequest.url?.absoluteString.hasPrefix(Config.webBase + "/") == true,
           let accessToken = localStorage.accessToken
     else {
       completion(.success(urlRequest))
       return
     }
-    #else
-    guard urlRequest.url?.absoluteString.hasPrefix("https://prod.moneymong.site/") == true,
-          let accessToken = localStorage.accessToken
-    else {
-      completion(.success(urlRequest))
-      return
-    }
-    
-    #endif
     
     // 로그인
     if urlRequest.url?.absoluteString.hasSuffix("/users") == true {
