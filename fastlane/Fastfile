@@ -27,9 +27,14 @@ platform :ios do
 
   # 테스트 플라이트 업로드
   desc "Push to TestFlight"
+  # 사용법: fastlane tf             → 운영 서버(prod)
+  #        fastlane tf server:dev  → 개발 서버(dev), QA용
   lane :tf do |options|
 
     ENV["FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT"] = "120"
+
+    server = (options[:server] || "prod").to_s.downcase
+    UI.user_error!("server는 dev 또는 prod만 가능합니다: #{server}") unless ["dev", "prod"].include?(server)
 
     # 앱스토어 커넥트 키 연결
     app_store_connect_api_key(
@@ -74,7 +79,7 @@ platform :ios do
       export_method: "app-store",
       destination: "generic/platform=iOS",
       sdk: "iphoneos",
-      xcargs: "-allowProvisioningUpdates",
+      xcargs: "-allowProvisioningUpdates SERVER_ENVIRONMENT=#{server}",
       clean: true
     )
 
@@ -102,6 +107,10 @@ platform :ios do
           {
             title: "Build Number",
             value: "#{new_build_number.to_s}",
+          },
+          {
+            title: "Server",
+            value: server,
           }
         ]
       },
