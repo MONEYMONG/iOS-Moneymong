@@ -73,6 +73,7 @@ let project = Project(
         "UIUserInterfaceStyle": "Light",
         "UIBackgroundModes": ["remote-notification"],
         "NAVER_OCR_KEY": "$(NAVER_OCR_KEY)",
+        "SERVER_ENVIRONMENT": "$(SERVER_ENVIRONMENT)",
         "CFBundleShortVersionString": "$(MARKETING_VERSION)",
         "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
         "UILaunchStoryboardName": "LaunchScreen",
@@ -120,11 +121,13 @@ let project = Project(
         configurations: [
           .debug(name: "Debug", settings: [
             "CODE_SIGN_IDENTITY": "Apple Development: Nayeon Gu (3CMPGMMD7L)",
-            "PROVISIONING_PROFILE_SPECIFIER": "match Development com.yapp.moneymong"
+            "PROVISIONING_PROFILE_SPECIFIER": "match Development com.yapp.moneymong",
+            "SERVER_ENVIRONMENT": "dev"
           ]),
           .release(name: "Release", settings: [
             "CODE_SIGN_IDENTITY": "Apple Distribution: Nayeon Gu (H5G7RFWFSQ)",
-            "PROVISIONING_PROFILE_SPECIFIER": "match AppStore com.yapp.moneymong"
+            "PROVISIONING_PROFILE_SPECIFIER": "match AppStore com.yapp.moneymong",
+            "SERVER_ENVIRONMENT": "prod"
           ])
         ]
       ),
