@@ -3,9 +3,30 @@ name: UploadTestFlight
 on:
   push:
     branches: [ develop, epic/CD ]
+  workflow_dispatch:
+    inputs:
+      server:
+        description: "연결할 서버 (QA는 dev)"
+        required: true
+        default: dev
+        type: choice
+        options: [ dev, prod ]
+  # feat/*, refactor/* 브랜치로 PR이 열리거나 커밋이 추가로 푸시되면 QA(dev 서버)용 빌드를 업로드
+  pull_request:
+    types: [ opened, reopened, synchronize ]
+
+# 빌드 번호(latest + 1) 충돌을 막기 위해 업로드는 한 번에 하나씩 실행
+concurrency:
+  group: testflight-upload
+  cancel-in-progress: false
 
 jobs:
   upload_testflight:
+    # pull_request의 branches 필터는 base 브랜치 기준이라 head 브랜치는 여기서 거른다
+    if: >-
+      github.event_name != 'pull_request' ||
+      startsWith(github.head_ref, 'feat/') ||
+      startsWith(github.head_ref, 'refactor/')
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v2
@@ -49,7 +70,8 @@ jobs:
       - name: Tuist generate
         run: tuist generate
 
-      - run: fastlane tf
+      # push(develop) → prod 고정 / pull_request → dev / 수동 실행 → 선택값
+      - run: fastlane tf server:${{ github.event_name == 'pull_request' && 'dev' || github.event_name == 'workflow_dispatch' && inputs.server || 'prod' }}
         env:
             MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
             KEYCHAIN_NAME: ${{ secrets.KEYCHAIN_NAME }}

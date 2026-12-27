@@ -21,7 +21,8 @@ let project = Project(
             deploymentTarget: .iOS(targetVersion: "15.0", devices: .iphone),
             sources: ["Sources/**"],
             dependencies: [
-              .package(product: "FirebaseAnalytics")
+              .package(product: "FirebaseAnalytics"),
+              .package(product: "FirebaseMessaging")
             ],
             settings: .settings(base: [
               "SWIFT_VERSION": "5.7"

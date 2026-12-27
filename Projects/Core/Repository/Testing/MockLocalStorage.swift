@@ -16,6 +16,8 @@ public final class MockLocalStorage: LocalStorageInterface {
   
   public var socialAccessToken: String?
   
+  public var deviceID: String = "mock-device-id"
+  
   public var currentLedgerInfo: [String : Any]?
   
   public func removeAll() {

@@ -8,7 +8,7 @@ let project = Project(
   ),
   settings: .settings(
     base: .init()
-      .marketingVersion("2.3.0")
+      .marketingVersion("2.4.0")
       .swiftVersion("5.7")
       .currentProjectVersion("1")
       .appleGenericVersioningSystem()
@@ -71,7 +71,9 @@ let project = Project(
           ]
         ],
         "UIUserInterfaceStyle": "Light",
+        "UIBackgroundModes": ["remote-notification"],
         "NAVER_OCR_KEY": "$(NAVER_OCR_KEY)",
+        "SERVER_ENVIRONMENT": "$(SERVER_ENVIRONMENT)",
         "CFBundleShortVersionString": "$(MARKETING_VERSION)",
         "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
         "UILaunchStoryboardName": "LaunchScreen",
@@ -101,6 +103,7 @@ let project = Project(
         .project(target: "Auth", path: .relativeToRoot("Projects/Domain/Auth")),
         .project(target: "Agency", path: .relativeToRoot("Projects/Domain/Agency")),
         .project(target: "Ledger", path: .relativeToRoot("Projects/Domain/Ledger")),
+        .project(target: "PushNotification", path: .relativeToRoot("Projects/Domain/PushNotification")),
         .project(target: "Repository", path: .relativeToRoot("Projects/Core/Repository")),
         .project(target: "MMNetwork", path: .relativeToRoot("Projects/Core/MMNetwork")),
         .project(target: "MMStorage", path: .relativeToRoot("Projects/Core/MMStorage")),
@@ -118,11 +121,13 @@ let project = Project(
         configurations: [
           .debug(name: "Debug", settings: [
             "CODE_SIGN_IDENTITY": "Apple Development: Nayeon Gu (3CMPGMMD7L)",
-            "PROVISIONING_PROFILE_SPECIFIER": "match Development com.yapp.moneymong"
+            "PROVISIONING_PROFILE_SPECIFIER": "match Development com.yapp.moneymong",
+            "SERVER_ENVIRONMENT": "dev"
           ]),
           .release(name: "Release", settings: [
             "CODE_SIGN_IDENTITY": "Apple Distribution: Nayeon Gu (H5G7RFWFSQ)",
-            "PROVISIONING_PROFILE_SPECIFIER": "match AppStore com.yapp.moneymong"
+            "PROVISIONING_PROFILE_SPECIFIER": "match AppStore com.yapp.moneymong",
+            "SERVER_ENVIRONMENT": "prod"
           ])
         ]
       ),
